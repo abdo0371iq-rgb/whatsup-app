@@ -1,17 +1,43 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:whatsapp_clone/features/auth/data/repositories/auth_repository.dart';
 import 'package:whatsapp_clone/features/auth/views/login.dart';
+import 'package:whatsapp_clone/features/home/views/base.dart';
 import 'package:whatsapp_clone/shared/widgets/buttons.dart';
 import 'package:whatsapp_clone/theme/theme.dart';
 
-class WelcomePage extends StatelessWidget {
+class WelcomePage extends ConsumerStatefulWidget {
   const WelcomePage({super.key});
+
+  @override
+  ConsumerState<WelcomePage> createState() => _WelcomePageState();
+}
+
+class _WelcomePageState extends ConsumerState<WelcomePage> {
+  bool _googleLoading = false;
 
   void _navigateToLoginPage(BuildContext context) {
     Navigator.of(context).pushAndRemoveUntil(
       MaterialPageRoute(builder: (builder) => const LoginPage()),
       (route) => false,
     );
+  }
+
+  Future<void> _handleGoogleSignIn() async {
+    if (_googleLoading) return;
+    setState(() => _googleLoading = true);
+    try {
+      final user = await ref.read(authRepositoryProvider).signInWithGoogle(context);
+      if (user != null && mounted) {
+        Navigator.of(context).pushAndRemoveUntil(
+          MaterialPageRoute(builder: (_) => HomePage(user: user)),
+          (route) => false,
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _googleLoading = false);
+    }
   }
 
   @override
@@ -81,11 +107,39 @@ class WelcomePage extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.symmetric(
                 horizontal: 52,
-                vertical: 25,
+                vertical: 14,
               ),
               child: GreenElevatedButton(
                 onPressed: () => _navigateToLoginPage(context),
-                text: 'Agree and continue',
+                text: 'Agree and continue (Phone)',
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 52),
+              child: SizedBox(
+                width: double.infinity,
+                height: 44,
+                child: ElevatedButton.icon(
+                  onPressed: _googleLoading ? null : _handleGoogleSignIn,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.white,
+                    foregroundColor: Colors.black87,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(24),
+                    ),
+                  ),
+                  icon: _googleLoading
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.g_mobiledata_rounded, size: 28),
+                  label: Text(
+                    _googleLoading ? 'Signing in...' : 'Continue with Google',
+                    style: const TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                ),
               ),
             ),
             const SizedBox(height: 24),

@@ -3,6 +3,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:whatsapp_clone/features/auth/controllers/login_controller.dart';
+import 'package:whatsapp_clone/features/auth/data/repositories/auth_repository.dart';
+import 'package:whatsapp_clone/features/home/views/base.dart';
 
 import 'package:whatsapp_clone/shared/utils/shared_pref.dart';
 import 'package:whatsapp_clone/shared/widgets/buttons.dart';
@@ -201,6 +203,38 @@ class _LoginPageState extends ConsumerState<LoginPage> {
           const Expanded(
             child: SizedBox(
               height: double.infinity,
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 60, vertical: 6),
+            child: SizedBox(
+              width: double.infinity,
+              height: 42,
+              child: ElevatedButton.icon(
+                onPressed: () async {
+                  final user = await ref
+                      .read(authRepositoryProvider)
+                      .signInWithGoogle(context);
+                  if (user != null && context.mounted) {
+                    Navigator.of(context).pushAndRemoveUntil(
+                      MaterialPageRoute(builder: (_) => HomePage(user: user)),
+                      (route) => false,
+                    );
+                  }
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.white,
+                  foregroundColor: Colors.black87,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(24),
+                  ),
+                ),
+                icon: const Icon(Icons.g_mobiledata_rounded, size: 26),
+                label: const Text(
+                  'Continue with Google',
+                  style: TextStyle(fontWeight: FontWeight.w600),
+                ),
+              ),
             ),
           ),
           Padding(
